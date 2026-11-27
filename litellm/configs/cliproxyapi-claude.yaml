@@ -1,0 +1,49 @@
+model_list:
+  - model_name: claude-sonnet-5-5(low)
+    litellm_params:
+      <<: &claude_proxy
+        api_base: http://cliproxyapi:8317
+        api_key: os.environ/CLIPROXYAPI_API_KEY
+      model: anthropic/claude-sonnet-5-5(low)
+
+  - model_name: claude-sonnet-5-5(medium)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-sonnet-5-5(medium)}
+
+  - model_name: claude-sonnet-5-5(high)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-sonnet-5-5(high)}
+
+  - model_name: claude-sonnet-5-5(xhigh)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-sonnet-5-5(xhigh)}
+
+  - model_name: claude-sonnet-5-5(max)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-sonnet-5-5(max)}
+
+  - model_name: claude-opus-5-5(low)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-opus-5-5(low)}
+
+  - model_name: claude-opus-5-5(medium)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-opus-5-5(medium)}
+
+  - model_name: claude-opus-5-5(high)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-opus-5-5(high)}
+
+  - model_name: claude-opus-5-5(xhigh)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-opus-5-5(xhigh)}
+
+  - model_name: claude-opus-5-5(max)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-opus-5-5(max)}
+
+  - model_name: claude-haiku-5-5(low)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-haiku-5-5(low)}
+
+  - model_name: claude-haiku-5-5(medium)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-haiku-5-5(medium)}
+
+  - model_name: claude-haiku-5-5(high)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-haiku-5-5(high)}
+
+  - model_name: claude-haiku-5-5(xhigh)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-haiku-5-5(xhigh)}
+
+  - model_name: claude-haiku-5-5(max)
+    litellm_params: {<<: *claude_proxy, model: anthropic/claude-haiku-5-5(max)}

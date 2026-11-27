@@ -14,6 +14,25 @@ include:
   - configs/ollama-cloud.yaml
   - configs/opencode.yaml
   - configs/cliproxyapi-openai.yaml
+  - configs/cliproxyapi-claude.yaml
+
+router_settings:
+  model_group_alias:
+    cpa-sonnet-5-5-low: claude-sonnet-5-5(low)
+    cpa-sonnet-5-5-medium: claude-sonnet-5-5(medium)
+    cpa-sonnet-5-5-high: claude-sonnet-5-5(high)
+    cpa-sonnet-5-5-xhigh: claude-sonnet-5-5(xhigh)
+    cpa-sonnet-5-5-max: claude-sonnet-5-5(max)
+    cpa-opus-5-5-low: claude-opus-5-5(low)
+    cpa-opus-5-5-medium: claude-opus-5-5(medium)
+    cpa-opus-5-5-high: claude-opus-5-5(high)
+    cpa-opus-5-5-xhigh: claude-opus-5-5(xhigh)
+    cpa-opus-5-5-max: claude-opus-5-5(max)
+    cpa-haiku-5-5-low: claude-haiku-5-5(low)
+    cpa-haiku-5-5-medium: claude-haiku-5-5(medium)
+    cpa-haiku-5-5-high: claude-haiku-5-5(high)
+    cpa-haiku-5-5-xhigh: claude-haiku-5-5(xhigh)
+    cpa-haiku-5-5-max: claude-haiku-5-5(max)
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
