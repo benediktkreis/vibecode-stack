@@ -1,13 +1,9 @@
 host: ""
 port: 8317
-
 auth-dir: "/root/.cli-proxy-api"
-
 api-keys:
   - "sk-dummy"
-
 debug: false
-
 oauth-model-alias:
   codex:
     - name: "gpt-5.6-sol"
@@ -75,3 +71,5 @@ payload:
       params:
         service_tier: "priority"
         reasoning.effort: "low"
+server:
+  server-id: d78cfddc-1616-495b-b9ca-21e06b64c7fa

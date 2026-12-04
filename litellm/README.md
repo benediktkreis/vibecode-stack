@@ -100,7 +100,7 @@ docker compose --profile cloudflare-quick stop cloudflared-quick
 
 The Cloudflare quick tunnel targets `http://litellm:4001`; it does not proxy through Tailscale.
 
-Use `${LITELLM_BASE_URL}` and `LITELLM_MASTER_KEY` from `.env` in Claude Code. The helper below routes `codex-*` models directly through LiteLLM's Claude-compatible endpoint, and routes all other models through Claude Code Router into LiteLLM's OpenAI-compatible chat endpoint. For OpenAI-compatible clients, use `${LITELLM_BASE_URL}` or `${LITELLM_BASE_URL}/v1` depending on what that client expects.
+Use `${LITELLM_BASE_URL}` and `LITELLM_MASTER_KEY` from `.env` in Claude Code. The helper below routes `codex-*` and `claude-*` models directly through LiteLLM's Claude-compatible endpoint, and routes all other models through Claude Code Router into LiteLLM's OpenAI-compatible chat endpoint. For OpenAI-compatible clients, use `${LITELLM_BASE_URL}` or `${LITELLM_BASE_URL}/v1` depending on what that client expects.
 
 # CLIProxyAPI-backed Codex models
 
@@ -120,6 +120,29 @@ Authenticate Codex OAuth against the running `cliproxyapi` container:
 docker compose exec cliproxyapi /CLIProxyAPI/CLIProxyAPI --codex-login --no-browser
 ```
 
+
+## Claude models through CLIProxyAPI
+
+Sign in to Anthropic once from this directory. This command opens a localhost
+callback port for the login and saves the credential in the existing
+`cliproxyapi/auth/` mount. Open the printed URL in your browser.
+
+```bash
+docker compose run --rm --no-deps -p 127.0.0.1:54545:54545 cliproxyapi ./CLIProxyAPI --claude-login --no-browser
+```
+
+Choose Sonnet, Opus, or Haiku 5.5 with an explicit effort suffix:
+`(low)`, `(medium)`, `(high)`, `(xhigh)`, or `(max)`. For example, use
+`claude-opus-5-5(low)` or `claude-sonnet-5-5(high)` with the Messages
+API at `http://127.0.0.1:8317/v1/messages` (CLIProxyAPI key)
+or `http://127.0.0.1:4001/v1/messages` (LiteLLM master key). Availability
+depends on the signed-in account. For Claude Code, set `ANTHROPIC_BASE_URL`
+to the server origin and `ANTHROPIC_AUTH_TOKEN` to that server's key.
+
+In Cursor's model settings, add a custom model named
+`cpa-<family>-5-5-<effort>`, for example `cpa-sonnet-5-5-low` or
+`cpa-opus-5-5-low`. These aliases use Cursor's OpenAI base URL override
+and route to the corresponding Claude model through LiteLLM.
 
 ## Notes for CLIProxyAPI Gemini CLI + Antigravity
 - I was not able to make the gemini cli via CLIProxyAPI work. And account gets banned for terms voilation for using antigravity via this.
@@ -232,6 +255,7 @@ use_litellm_claude() {
   echo "🌐 LiteLLM proxy URL: $LITELLM_URL"
 
   local models=(
+    claude-{sonnet,opus,haiku}-5-5'('{low,medium,high,xhigh,max}')'
     'codex-6-astra(max)'
     'codex-6-astra(xhigh)'
     'codex-6-astra(high)'
@@ -303,7 +327,7 @@ use_litellm_claude() {
   export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
   export CLAUDE_CODE_SUBAGENT_MODEL="inherit"
 
-  if [[ "$model" == codex-* ]]; then
+  if [[ "$model" == codex-* || "$model" == claude-* ]]; then
     export ANTHROPIC_BASE_URL="$LITELLM_URL"
     export ANTHROPIC_AUTH_TOKEN="$LITELLM_KEY"
     unset LITELLM_API_KEY
@@ -313,20 +337,20 @@ use_litellm_claude() {
     export ANTHROPIC_MODEL="$model"
     export ANTHROPIC_DEFAULT_OPUS_MODEL="$model"
     export ANTHROPIC_DEFAULT_OPUS_MODEL_NAME="$model"
-    export ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI Codex"
+    export ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI"
     export ANTHROPIC_DEFAULT_SONNET_MODEL="$model"
     export ANTHROPIC_DEFAULT_SONNET_MODEL_NAME="$model"
-    export ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI Codex"
+    export ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI"
     export ANTHROPIC_DEFAULT_HAIKU_MODEL="$model"
     export ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME="$model"
-    export ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI Codex"
+    export ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION="LiteLLM -> CLIProxyAPI"
 
     export ANTHROPIC_SMALL_FAST_MODEL="$model"
     export ANTHROPIC_CUSTOM_MODEL_OPTION="$model"
     export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="$model"
-    export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="LiteLLM -> CLIProxyAPI Codex"
+    export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="LiteLLM -> CLIProxyAPI"
 
-    echo "Claude Code is configured directly for LiteLLM Codex."
+    echo "Claude Code is configured for LiteLLM through CLIProxyAPI."
     echo "Base: ${LITELLM_URL}"
     echo "Model: $model"
     echo ""
@@ -336,7 +360,7 @@ use_litellm_claude() {
   fi
 
   if ! command -v ccr >/dev/null 2>&1; then
-    echo "ccr is required for non-codex models. Install/start Claude Code Router, then retry." >&2
+    echo "ccr is required for the selected model. Install/start Claude Code Router, then retry." >&2
     return 1
   fi
 

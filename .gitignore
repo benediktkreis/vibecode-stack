@@ -2,6 +2,8 @@ litellm/.env
 .vscode/
 litellm/cliproxyapi/auth/logs
 litellm/cliproxyapi/auth/*.json
+litellm/cliproxyapi/auth/*.lock
+litellm/cliproxyapi/auth/*.db
 __pycache__/
 litellm/github_copilot
 litellm/Notes.md
